@@ -15,7 +15,7 @@ from starlette.concurrency import run_in_threadpool
 
 from . import store
 from .compiler import RESULT_SCHEMA
-from .patterns import MODEL_ID, PATTERNS
+from .patterns import MODEL_ID, PATTERNS, SPEC_JSON_SCHEMA, SPEC_SCHEMA_VERSION
 from .worker import nudge
 
 router = APIRouter(prefix="/api/v1/game-creator", tags=["Velora Game Creator"])
@@ -126,8 +126,17 @@ def _artifact_authorized(request: Request, game_id: str, version: int, kind: str
 @router.get("/models")
 async def models(request: Request) -> dict:
     _authorized(request)
-    return {"models": [{"id": MODEL_ID, "architecture": "Velora APL game pattern synthesis",
-                        "patterns": [p.id for p in PATTERNS], "dimensions": ["2d", "3d"],
+    return {"models": [{"id": MODEL_ID, "architecture": "Velora APL game design specification and runtime-bound synthesis",
+                        "spec_schema_version": SPEC_SCHEMA_VERSION, "spec_schema": SPEC_JSON_SCHEMA,
+                        "spec_fields": list(SPEC_JSON_SCHEMA["required"]),
+                        "capabilities": {"prompt_extraction": ["subject", "setting", "visual_style", "objective", "content"],
+                                         "design": ["levels", "progression", "rules", "enemies", "items", "controls", "victory", "defeat"],
+                                         "correction": "complete immutable specification; only requested fields and dependent fields change",
+                                         "formats": ["HTML5 offline"], "dimensions": ["2d", "3d"]},
+                        "patterns": [{"id": p.id, "dimension": p.dimension,
+                                      "mechanics": ["collectible movement", "obstacle avoidance", "lives", "timer", "levels", "restart"] if p.dimension == "2d" else
+                                                   ["driving", "circuit laps", "checkpoints", "obstacle avoidance", "lives", "timer", "restart"]}
+                                     for p in PATTERNS],
                         "formats": ["HTML5 preview", "offline ZIP"],
                         "ps1_ps2_verified_titles": [], "result_event_schema": RESULT_SCHEMA}]}
 

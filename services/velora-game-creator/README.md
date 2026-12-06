@@ -2,7 +2,9 @@
 
 Model ID: `velora-game-creator-v1.0.0`. Base URL: `https://www.iavelora.it/api/v1/game-creator`.
 
-This is a Velora APL pattern synthesis service, not a generic chat endpoint. Version 1 supports two tested mechanics: a 2D collect-and-dodge arcade game and a 3D checkpoint race. Prompts asking for unsupported mechanics fail with `unsupported_game_pattern`; the service does not pretend to generate arbitrary genres. Games have input controls, objectives, terminal states, restart, procedural visuals, animation, physics/collision, Web Audio, levels, a result event, a browser preview and a self-contained offline ZIP. Phaser and Three.js are bundled locally in each artifact with their licenses.
+This is a Velora APL game design service. It extracts the requested subject, setting, visual style, objective, and content, then returns a validated `velora.game.spec.v1` JSON specification. The specification includes levels, progression, rules, enemies, items, controls, and victory/defeat conditions. Corrections take a specific prior specification and instruction, preserve unrelated fields, and produce a new immutable version.
+
+The runtime currently executes two mechanics: 2D collectible movement with obstacle avoidance, lives, timer and levels; and 3D driving around circuit laps with checkpoints, obstacles, lives and timer. Only HTML5 offline is supported. Requests for other mechanics or formats are rejected instead of being advertised as supported. `GET /models` is the authoritative live capability and JSON Schema endpoint. Phaser and Three.js are bundled locally in each ZIP with their licenses.
 
 ## Server configuration
 
@@ -16,7 +18,7 @@ All routes below are prefixed with `/api/v1/game-creator` and require `Authoriza
 
 | Route | Request / response |
 |---|---|
-| `GET /models` | Model ID, patterns and result event schema. |
+| `GET /models` | Model ID, runtime mechanics, dimensions, complete specification JSON Schema, field list, and result event schema. |
 | `POST /jobs/generate` | `{ "model_id": "velora-game-creator-v1.0.0", "prompt": "...", "dimension": "2d" }` or `"3d"`; HTTP 202 job. Prompt 20–2000 characters. |
 | `POST /games/{game_id}/corrections` | `{ "source_version": 1, "instruction": "..." }`; HTTP 202 job for a new immutable version. Instruction 5–1200 characters. |
 | `GET /jobs/{job_id}` | State `queued`, `running`, `succeeded` or `failed`, error code, game ID, version, status and artifact paths. |
@@ -26,6 +28,19 @@ All routes below are prefixed with `/api/v1/game-creator` and require `Authoriza
 | `GET /games/{game_id}/versions/{version}/zip` | Offline ZIP. Requires bearer or valid signed query. |
 | `GET /patches/compatibility` | Verified PS1/PS2 targets. Currently empty. |
 | `POST /patches/jobs` | HTTP 501 until a specific title and version is verified. No ROM, ISO, BIOS or protected assets are accepted or distributed. |
+
+### Complete game specification
+
+The generated metadata and `GET /models` schema define these required top-level fields:
+
+```text
+schema_version, model_id, pattern_id, pattern_version, title, description,
+subject, setting, visual_style, objective, content, levels, progression,
+rules, enemies, items, controls, victory, defeat, genre, dimension, format,
+tags, seed, difficulty, palette, target, time_limit_seconds, level_count
+```
+
+The `levels`, `enemies`, `items`, `controls`, `victory`, and `defeat` fields are structured JSON objects or arrays, not prose placeholders. The design is constrained to mechanics supported by the matching runtime. For example, stealth, inventory, platforming, native executables and arbitrary 3D mechanics are rejected until implemented and tested.
 
 Errors use `{ "detail": { "code": "..." } }`. Common codes: `unauthorized` (401), `idempotency_key_required` (400), `idempotency_key_conflict` (409), `unsupported_model` (422), `unsupported_game_pattern` (failed job), `source_version_not_found` (404), `hourly_job_limit` (429), `artifact_storage_limit` (422), `storage_unavailable` (503). Limit: 30 submitted jobs per tenant per hour and 400 MB of stored artifacts. The only configured tenant is AI Poker.
 

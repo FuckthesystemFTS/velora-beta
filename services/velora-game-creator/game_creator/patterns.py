@@ -34,6 +34,33 @@ PATTERNS = (
 )
 
 SPEC_SCHEMA_VERSION = "velora.game.spec.v1"
+SPEC_JSON_SCHEMA = {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Velora Game Design Specification",
+    "type": "object", "additionalProperties": False,
+    "required": ["schema_version", "model_id", "pattern_id", "pattern_version", "title", "description",
+                 "subject", "setting", "visual_style", "objective", "content", "levels", "progression",
+                 "rules", "enemies", "items", "controls", "victory", "defeat", "genre", "dimension",
+                 "format", "tags", "seed", "difficulty", "palette", "target", "time_limit_seconds", "level_count"],
+    "properties": {
+        "schema_version": {"const": SPEC_SCHEMA_VERSION}, "model_id": {"const": MODEL_ID},
+        "pattern_id": {"type": "string"}, "pattern_version": {"const": 1},
+        "title": {"type": "string", "minLength": 1, "maxLength": 80},
+        "description": {"type": "string", "minLength": 1}, "subject": {"type": "string", "minLength": 1, "maxLength": 100},
+        "setting": {"type": "string", "minLength": 1}, "visual_style": {"type": "string", "minLength": 1},
+        "objective": {"type": "string", "minLength": 1}, "content": {"type": "object"},
+        "levels": {"type": "array", "minItems": 1, "items": {"type": "object"}},
+        "progression": {"type": "object"}, "rules": {"type": "array", "items": {"type": "string"}},
+        "enemies": {"type": "array", "items": {"type": "object"}}, "items": {"type": "array", "items": {"type": "object"}},
+        "controls": {"type": "object"}, "victory": {"type": "object"}, "defeat": {"type": "object"},
+        "genre": {"type": "string"}, "dimension": {"enum": ["2d", "3d"]},
+        "format": {"const": "HTML5 offline"}, "tags": {"type": "array", "items": {"type": "string"}},
+        "seed": {"type": "integer"}, "difficulty": {"enum": ["normal", "hard"]},
+        "palette": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}},
+        "target": {"type": "integer", "minimum": 1}, "time_limit_seconds": {"type": "integer", "minimum": 30, "maximum": 600},
+        "level_count": {"type": "integer", "minimum": 1}
+    }
+}
 
 PALETTES = {
     "blu": ("#38bdf8", "#0b1930", "#facc15"),
