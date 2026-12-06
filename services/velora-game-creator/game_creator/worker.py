@@ -23,7 +23,7 @@ def process_next() -> bool:
     try:
         request = job["request_json"]
         if job["kind"] == "generate":
-            spec = synthesize(request["prompt"], request.get("dimension"))
+            spec = synthesize(request["prompt"], request.get("dimension"), request.get("configuration"))
         elif job["kind"] == "correct":
             parent = store.get_game(str(job["game_id"]), job["source_version"])
             if not parent:

@@ -25,6 +25,7 @@ class GenerateRequest(BaseModel):
     model_id: str = Field(default=MODEL_ID, max_length=80)
     prompt: str = Field(min_length=20, max_length=2000)
     dimension: str | None = Field(default=None, pattern=r"^(2d|3d)$")
+    configuration: dict = Field(default_factory=dict)
 
 
 class CorrectRequest(BaseModel):
